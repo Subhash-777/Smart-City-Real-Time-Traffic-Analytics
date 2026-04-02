@@ -1,0 +1,896 @@
+26/03/16 17:38:54 WARN Utils: Your hostname, DESKTOP-PMSJ1QF resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/03/16 17:38:54 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+:: loading settings :: url = jar:file:/home/subhash/smart_city_traffic/venv/lib/python3.12/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /home/subhash/.ivy2/cache
+The jars for the packages stored in: /home/subhash/.ivy2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-93f79c06-df93-4a5d-bdff-22aa2e64b7cc;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.1 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.1 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.3 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+:: resolution report :: resolve 397ms :: artifacts dl 14ms
+	:: modules in use:
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.1 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.1 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   11  |   0   |   0   |   0   ||   11  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-93f79c06-df93-4a5d-bdff-22aa2e64b7cc
+	confs: [default]
+	0 artifacts copied, 11 already retrieved (0kB/7ms)
+26/03/16 17:38:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/03/16 17:38:56 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+============================================================
+  🚦 Smart City — Spark Structured Streaming
+============================================================
+
+[1/6] Starting SparkSession with Kafka integration...
+      ✅ SparkSession started  (Spark 3.5.1)
+      UI available at: http://localhost:4040
+
+[2/6] Loading PipelineModel from: models/rf_traffic_model
+      ✅ PipelineModel loaded.
+      Pipeline stages: ['VectorAssembler', 'StandardScalerModel', 'RandomForestClassificationModel']
+
+[3/6] Subscribing to Kafka topic: traffic_data
+      ✅ Kafka stream connected.
+
+[4/6] Setting up JSON parsing and feature pipeline...
+      ✅ Stream parser ready.
+      Parsing 11 feature columns.
+
+[5/6] Registering foreachBatch processor...
+      ✅ foreachBatch processor registered.
+
+[6/6] Starting streaming query...
+      Checkpoint dir : /tmp/spark_checkpoint
+      MongoDB sink   : mongodb://localhost:27017/traffic_analytics/predictions
+      Trigger        : processingTime 5 seconds
+
+============================================================
+  ⚡ Stream is LIVE — waiting for Kafka messages...
+  Open http://localhost:4040 to see Spark Streaming UI
+  Press Ctrl+C to stop gracefully.
+============================================================
+
+  ── Batch 0275 [2026-03-16T17:39:05Z] | 6 records ──
+  ✅ Written 6 docs → MongoDB
+     Labels  → High:3  Medium:3
+     Sample  → [A5] vol=3923 spd=16.3 km/h → 🚦 Medium
+
+  ── Batch 0276 [2026-03-16T17:39:08Z] | 62 records ──
+  ✅ Written 62 docs → MongoDB
+     Labels  → High:41  Medium:21
+     Sample  → [A1] vol=5883 spd=14.6 km/h → 🚦 High
+
+  ── Batch 0277 [2026-03-16T17:39:10Z] | 10 records ──
+  ✅ Written 10 docs → MongoDB
+     Labels  → High:6  Medium:4
+     Sample  → [A1] vol=6371 spd=17.8 km/h → 🚦 High
+
+  ── Batch 0278 [2026-03-16T17:39:15Z] | 11 records ──
+  ✅ Written 11 docs → MongoDB
+     Labels  → High:8  Medium:3
+     Sample  → [A1] vol=5873 spd=16.2 km/h → 🚦 High
+
+  ── Batch 0279 [2026-03-16T17:39:20Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A2] vol=7500 spd=29.7 km/h → 🚦 High
+
+  ── Batch 0280 [2026-03-16T17:39:25Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A1] vol=6021 spd=20.4 km/h → 🚦 High
+
+  ── Batch 0281 [2026-03-16T17:39:30Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A2] vol=7500 spd=21.1 km/h → 🚦 High
+
+  ── Batch 0282 [2026-03-16T17:39:35Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:13  Medium:7
+     Sample  → [A1] vol=6345 spd=15.6 km/h → 🚦 High
+
+  ── Batch 0283 [2026-03-16T17:39:40Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:15  Medium:5
+     Sample  → [A1] vol=5532 spd=19.5 km/h → 🚦 High
+
+  ── Batch 0284 [2026-03-16T17:39:45Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A2] vol=7500 spd=32.0 km/h → 🚦 High
+
+  ── Batch 0285 [2026-03-16T17:39:50Z] | 10 records ──
+  ✅ Written 10 docs → MongoDB
+     Labels  → High:6  Medium:4
+     Sample  → [A2] vol=7500 spd=25.4 km/h → 🚦 High
+
+  ── Batch 0286 [2026-03-16T17:39:55Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:16  Medium:7
+     Sample  → [A1] vol=5494 spd=16.9 km/h → 🚦 High
+
+  ── Batch 0287 [2026-03-16T17:40:00Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:12  Medium:8
+     Sample  → [A1] vol=6099 spd=19.9 km/h → 🚦 High
+
+  ── Batch 0288 [2026-03-16T17:40:05Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:13  Medium:7
+     Sample  → [A2] vol=7500 spd=27.3 km/h → 🚦 High
+
+  ── Batch 0289 [2026-03-16T17:40:10Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A2] vol=7500 spd=30.5 km/h → 🚦 High
+
+  ── Batch 0290 [2026-03-16T17:40:15Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:16  Medium:6
+     Sample  → [A1] vol=5898 spd=21.1 km/h → 🚦 High
+
+  ── Batch 0291 [2026-03-16T17:40:20Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:14  Medium:6
+     Sample  → [A2] vol=7500 spd=24.4 km/h → 🚦 High
+
+  ── Batch 0292 [2026-03-16T17:40:25Z] | 11 records ──
+  ✅ Written 11 docs → MongoDB
+     Labels  → High:8  Medium:3
+     Sample  → [A1] vol=6500 spd=14.7 km/h → 🚦 High
+
+  ── Batch 0293 [2026-03-16T17:40:30Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A2] vol=7500 spd=21.1 km/h → 🚦 High
+
+  ── Batch 0294 [2026-03-16T17:40:35Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A2] vol=7500 spd=24.3 km/h → 🚦 High
+
+  ── Batch 0295 [2026-03-16T17:40:40Z] | 19 records ──
+  ✅ Written 19 docs → MongoDB
+     Labels  → High:12  Medium:7
+     Sample  → [A1] vol=6455 spd=12.6 km/h → 🚦 High
+
+  ── Batch 0296 [2026-03-16T17:40:45Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A2] vol=7390 spd=20.5 km/h → 🚦 High
+
+  ── Batch 0297 [2026-03-16T17:40:50Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:11  Medium:9
+     Sample  → [A1] vol=5773 spd=18.9 km/h → 🚦 High
+
+  ── Batch 0298 [2026-03-16T17:40:55Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A2] vol=7500 spd=25.3 km/h → 🚦 High
+
+  ── Batch 0299 [2026-03-16T17:41:00Z] | 10 records ──
+  ✅ Written 10 docs → MongoDB
+     Labels  → High:7  Medium:3
+     Sample  → [A1] vol=6066 spd=23.3 km/h → 🚦 High
+
+  ── Batch 0300 [2026-03-16T17:41:05Z] | 25 records ──
+  ✅ Written 25 docs → MongoDB
+     Labels  → High:15  Medium:10
+     Sample  → [A1] vol=6690 spd=15.6 km/h → 🚦 High
+
+  ── Batch 0301 [2026-03-16T17:41:10Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A1] vol=6287 spd=16.4 km/h → 🚦 High
+
+  ── Batch 0302 [2026-03-16T17:41:15Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A1] vol=5390 spd=17.4 km/h → 🚦 High
+
+  ── Batch 0303 [2026-03-16T17:41:20Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A2] vol=7500 spd=31.6 km/h → 🚦 High
+
+  ── Batch 0304 [2026-03-16T17:41:25Z] | 19 records ──
+  ✅ Written 19 docs → MongoDB
+     Labels  → High:12  Medium:7
+     Sample  → [A1] vol=6659 spd=23.0 km/h → 🚦 High
+
+  ── Batch 0305 [2026-03-16T17:41:30Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:14  Medium:9
+     Sample  → [A2] vol=7500 spd=36.8 km/h → 🚦 High
+
+  ── Batch 0306 [2026-03-16T17:41:35Z] | 9 records ──
+  ✅ Written 9 docs → MongoDB
+     Labels  → High:7  Medium:2
+     Sample  → [A1] vol=5341 spd=17.2 km/h → 🚦 High
+
+  ── Batch 0307 [2026-03-16T17:41:40Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:13  Medium:7
+     Sample  → [A1] vol=6032 spd=15.0 km/h → 🚦 High
+
+  ── Batch 0308 [2026-03-16T17:41:45Z] | 24 records ──
+  ✅ Written 24 docs → MongoDB
+     Labels  → High:15  Medium:9
+     Sample  → [A1] vol=6697 spd=15.8 km/h → 🚦 High
+
+  ── Batch 0309 [2026-03-16T17:41:50Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A2] vol=7500 spd=22.0 km/h → 🚦 High
+
+  ── Batch 0310 [2026-03-16T17:41:55Z] | 19 records ──
+  ✅ Written 19 docs → MongoDB
+     Labels  → High:12  Medium:7
+     Sample  → [A2] vol=7116 spd=28.5 km/h → 🚦 High
+
+  ── Batch 0311 [2026-03-16T17:42:00Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A2] vol=7500 spd=33.5 km/h → 🚦 High
+
+  ── Batch 0312 [2026-03-16T17:42:05Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:15  Medium:5
+     Sample  → [A1] vol=6091 spd=23.0 km/h → 🚦 High
+
+  ── Batch 0313 [2026-03-16T17:42:11Z] | 14 records ──
+  ✅ Written 14 docs → MongoDB
+     Labels  → High:9  Medium:5
+     Sample  → [A2] vol=7500 spd=34.7 km/h → 🚦 High
+
+  ── Batch 0314 [2026-03-16T17:42:15Z] | 18 records ──
+  ✅ Written 18 docs → MongoDB
+     Labels  → High:13  Medium:5
+     Sample  → [A2] vol=7401 spd=25.2 km/h → 🚦 High
+
+  ── Batch 0315 [2026-03-16T17:42:20Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A2] vol=7392 spd=36.8 km/h → 🚦 High
+
+  ── Batch 0316 [2026-03-16T17:42:25Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A1] vol=6495 spd=17.9 km/h → 🚦 High
+
+  ── Batch 0317 [2026-03-16T17:42:30Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:15  Medium:5
+     Sample  → [A1] vol=6218 spd=12.8 km/h → 🚦 High
+
+  ── Batch 0318 [2026-03-16T17:42:35Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A2] vol=7412 spd=27.3 km/h → 🚦 High
+
+  ── Batch 0319 [2026-03-16T17:42:40Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:14  Medium:9
+     Sample  → [A2] vol=7232 spd=30.2 km/h → 🚦 High
+
+  ── Batch 0320 [2026-03-16T17:42:46Z] | 14 records ──
+  ✅ Written 14 docs → MongoDB
+     Labels  → High:10  Medium:4
+     Sample  → [A2] vol=7500 spd=33.2 km/h → 🚦 High
+
+  ── Batch 0321 [2026-03-16T17:42:50Z] | 19 records ──
+  ✅ Written 19 docs → MongoDB
+     Labels  → High:13  Medium:6
+     Sample  → [A1] vol=5735 spd=20.4 km/h → 🚦 High
+
+  ── Batch 0322 [2026-03-16T17:42:55Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:15  Medium:5
+     Sample  → [A1] vol=5739 spd=19.1 km/h → 🚦 High
+
+  ── Batch 0323 [2026-03-16T17:43:00Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A2] vol=7500 spd=33.4 km/h → 🚦 High
+
+  ── Batch 0324 [2026-03-16T17:43:05Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A2] vol=7500 spd=33.3 km/h → 🚦 High
+
+  ── Batch 0325 [2026-03-16T17:43:10Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:14  Medium:6
+     Sample  → [A2] vol=7500 spd=32.7 km/h → 🚦 High
+
+  ── Batch 0326 [2026-03-16T17:43:15Z] | 24 records ──
+  ✅ Written 24 docs → MongoDB
+     Labels  → High:15  Medium:9
+     Sample  → [A1] vol=6112 spd=21.0 km/h → 🚦 High
+
+  ── Batch 0327 [2026-03-16T17:43:21Z] | 15 records ──
+  ✅ Written 15 docs → MongoDB
+     Labels  → High:10  Medium:5
+     Sample  → [A2] vol=7500 spd=28.8 km/h → 🚦 High
+
+  ── Batch 0328 [2026-03-16T17:43:25Z] | 18 records ──
+  ✅ Written 18 docs → MongoDB
+     Labels  → High:13  Medium:5
+     Sample  → [A1] vol=6231 spd=15.5 km/h → 🚦 High
+
+  ── Batch 0329 [2026-03-16T17:43:30Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A1] vol=6693 spd=13.6 km/h → 🚦 High
+
+  ── Batch 0330 [2026-03-16T17:43:35Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:13  Medium:7
+     Sample  → [A1] vol=5396 spd=16.7 km/h → 🚦 High
+
+  ── Batch 0331 [2026-03-16T17:43:40Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:16  Medium:7
+     Sample  → [A2] vol=7500 spd=24.4 km/h → 🚦 High
+
+  ── Batch 0332 [2026-03-16T17:43:45Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:12  Medium:8
+     Sample  → [A2] vol=7500 spd=34.1 km/h → 🚦 High
+
+  ── Batch 0333 [2026-03-16T17:43:50Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A2] vol=7500 spd=32.5 km/h → 🚦 High
+
+  ── Batch 0334 [2026-03-16T17:43:56Z] | 15 records ──
+  ✅ Written 15 docs → MongoDB
+     Labels  → High:10  Medium:5
+     Sample  → [A1] vol=5715 spd=22.2 km/h → 🚦 High
+
+  ── Batch 0335 [2026-03-16T17:44:00Z] | 15 records ──
+  ✅ Written 15 docs → MongoDB
+     Labels  → High:11  Medium:4
+     Sample  → [A2] vol=7500 spd=25.6 km/h → 🚦 High
+
+  ── Batch 0336 [2026-03-16T17:44:05Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A1] vol=6662 spd=13.0 km/h → 🚦 High
+
+  ── Batch 0337 [2026-03-16T17:44:10Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A1] vol=6266 spd=19.7 km/h → 🚦 High
+
+  ── Batch 0338 [2026-03-16T17:44:15Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A1] vol=5523 spd=21.1 km/h → 🚦 High
+
+  ── Batch 0339 [2026-03-16T17:44:20Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:12  Medium:8
+     Sample  → [A1] vol=6399 spd=17.0 km/h → 🚦 High
+
+  ── Batch 0340 [2026-03-16T17:44:25Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:17  Medium:5
+     Sample  → [A2] vol=7398 spd=30.3 km/h → 🚦 High
+
+  ── Batch 0341 [2026-03-16T17:44:32Z] | 17 records ──
+  ✅ Written 17 docs → MongoDB
+     Labels  → High:12  Medium:5
+     Sample  → [A1] vol=6302 spd=22.9 km/h → 🚦 High
+
+  ── Batch 0342 [2026-03-16T17:44:35Z] | 14 records ──
+  ✅ Written 14 docs → MongoDB
+     Labels  → High:9  Medium:5
+     Sample  → [A1] vol=5421 spd=17.6 km/h → 🚦 High
+
+  ── Batch 0343 [2026-03-16T17:44:40Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:12  Medium:9
+     Sample  → [A2] vol=7500 spd=23.9 km/h → 🚦 High
+
+  ── Batch 0344 [2026-03-16T17:44:45Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A1] vol=6049 spd=16.7 km/h → 🚦 High
+
+  ── Batch 0345 [2026-03-16T17:44:50Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A1] vol=6378 spd=17.0 km/h → 🚦 High
+
+  ── Batch 0346 [2026-03-16T17:44:55Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A2] vol=7134 spd=26.9 km/h → 🚦 High
+
+  ── Batch 0347 [2026-03-16T17:45:00Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A1] vol=5489 spd=20.6 km/h → 🚦 High
+
+  ── Batch 0348 [2026-03-16T17:45:06Z] | 18 records ──
+  ✅ Written 18 docs → MongoDB
+     Labels  → High:11  Medium:7
+     Sample  → [A2] vol=7500 spd=25.1 km/h → 🚦 High
+
+  ── Batch 0349 [2026-03-16T17:45:10Z] | 18 records ──
+  ✅ Written 18 docs → MongoDB
+     Labels  → High:11  Medium:7
+     Sample  → [A2] vol=7500 spd=27.9 km/h → 🚦 High
+
+  ── Batch 0350 [2026-03-16T17:45:15Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:12  Medium:9
+     Sample  → [A2] vol=7500 spd=36.2 km/h → 🚦 High
+
+  ── Batch 0351 [2026-03-16T17:45:20Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:16  Medium:5
+     Sample  → [A2] vol=7500 spd=31.8 km/h → 🚦 High
+
+  ── Batch 0352 [2026-03-16T17:45:25Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A2] vol=7500 spd=29.5 km/h → 🚦 High
+
+  ── Batch 0353 [2026-03-16T17:45:30Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A1] vol=6106 spd=23.8 km/h → 🚦 High
+
+  ── Batch 0354 [2026-03-16T17:45:35Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:15  Medium:6
+     Sample  → [A1] vol=5884 spd=14.9 km/h → 🚦 High
+
+  ── Batch 0355 [2026-03-16T17:45:41Z] | 18 records ──
+  ✅ Written 18 docs → MongoDB
+     Labels  → High:12  Medium:6
+     Sample  → [A1] vol=6132 spd=18.2 km/h → 🚦 High
+
+  ── Batch 0356 [2026-03-16T17:45:45Z] | 15 records ──
+  ✅ Written 15 docs → MongoDB
+     Labels  → High:9  Medium:6
+     Sample  → [A1] vol=6680 spd=13.9 km/h → 🚦 High
+
+  ── Batch 0357 [2026-03-16T17:45:50Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A1] vol=6194 spd=20.7 km/h → 🚦 High
+
+  ── Batch 0358 [2026-03-16T17:45:55Z] | 24 records ──
+  ✅ Written 24 docs → MongoDB
+     Labels  → High:15  Medium:9
+     Sample  → [A2] vol=7359 spd=24.6 km/h → 🚦 High
+
+  ── Batch 0359 [2026-03-16T17:46:00Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A1] vol=5464 spd=20.2 km/h → 🚦 High
+
+  ── Batch 0360 [2026-03-16T17:46:05Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:15  Medium:6
+     Sample  → [A1] vol=5753 spd=19.0 km/h → 🚦 High
+
+  ── Batch 0361 [2026-03-16T17:46:10Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:16  Medium:7
+     Sample  → [A1] vol=6164 spd=23.1 km/h → 🚦 High
+
+  ── Batch 0362 [2026-03-16T17:46:16Z] | 15 records ──
+  ✅ Written 15 docs → MongoDB
+     Labels  → High:9  Medium:6
+     Sample  → [A1] vol=6666 spd=16.4 km/h → 🚦 High
+
+  ── Batch 0363 [2026-03-16T17:46:20Z] | 17 records ──
+  ✅ Written 17 docs → MongoDB
+     Labels  → High:10  Medium:7
+     Sample  → [A1] vol=6189 spd=16.8 km/h → 🚦 High
+
+  ── Batch 0364 [2026-03-16T17:46:25Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A2] vol=7500 spd=27.5 km/h → 🚦 High
+
+  ── Batch 0365 [2026-03-16T17:46:30Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:12  Medium:10
+     Sample  → [A1] vol=6481 spd=18.8 km/h → 🚦 High
+
+  ── Batch 0366 [2026-03-16T17:46:35Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:12  Medium:8
+     Sample  → [A1] vol=6698 spd=18.9 km/h → 🚦 High
+
+  ── Batch 0367 [2026-03-16T17:46:40Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A1] vol=5702 spd=15.6 km/h → 🚦 High
+
+  ── Batch 0368 [2026-03-16T17:46:45Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A1] vol=6499 spd=13.0 km/h → 🚦 High
+
+  ── Batch 0369 [2026-03-16T17:46:51Z] | 12 records ──
+  ✅ Written 12 docs → MongoDB
+     Labels  → High:7  Medium:5
+     Sample  → [A1] vol=6770 spd=16.6 km/h → 🚦 High
+
+  ── Batch 0370 [2026-03-16T17:46:55Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:13  Medium:7
+     Sample  → [A1] vol=6282 spd=18.7 km/h → 🚦 High
+
+  ── Batch 0371 [2026-03-16T17:47:00Z] | 24 records ──
+  ✅ Written 24 docs → MongoDB
+     Labels  → High:15  Medium:9
+     Sample  → [A1] vol=6107 spd=14.0 km/h → 🚦 High
+
+  ── Batch 0372 [2026-03-16T17:47:05Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A1] vol=6620 spd=16.4 km/h → 🚦 High
+
+  ── Batch 0373 [2026-03-16T17:47:10Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A2] vol=7500 spd=31.4 km/h → 🚦 High
+
+  ── Batch 0374 [2026-03-16T17:47:15Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:16  Medium:7
+     Sample  → [A1] vol=5744 spd=14.4 km/h → 🚦 High
+
+  ── Batch 0375 [2026-03-16T17:47:20Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:12  Medium:9
+     Sample  → [A1] vol=5817 spd=20.8 km/h → 🚦 High
+
+  ── Batch 0376 [2026-03-16T17:47:25Z] | 11 records ──
+  ✅ Written 11 docs → MongoDB
+     Labels  → High:7  Medium:4
+     Sample  → [A2] vol=7500 spd=25.4 km/h → 🚦 High
+
+  ── Batch 0377 [2026-03-16T17:47:30Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A1] vol=6067 spd=19.2 km/h → 🚦 High
+
+  ── Batch 0378 [2026-03-16T17:47:35Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A2] vol=7290 spd=29.8 km/h → 🚦 High
+
+  ── Batch 0379 [2026-03-16T17:47:40Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A2] vol=7500 spd=24.8 km/h → 🚦 High
+
+  ── Batch 0380 [2026-03-16T17:47:45Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:12  Medium:10
+     Sample  → [A2] vol=7500 spd=36.8 km/h → 🚦 High
+
+  ── Batch 0381 [2026-03-16T17:47:50Z] | 19 records ──
+  ✅ Written 19 docs → MongoDB
+     Labels  → High:13  Medium:6
+     Sample  → [A2] vol=7500 spd=25.8 km/h → 🚦 High
+
+  ── Batch 0382 [2026-03-16T17:47:55Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A2] vol=7500 spd=27.2 km/h → 🚦 High
+
+  ── Batch 0383 [2026-03-16T17:48:00Z] | 12 records ──
+  ✅ Written 12 docs → MongoDB
+     Labels  → High:8  Medium:4
+     Sample  → [A2] vol=7270 spd=22.4 km/h → 🚦 High
+
+  ── Batch 0384 [2026-03-16T17:48:05Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A2] vol=7500 spd=24.4 km/h → 🚦 High
+
+  ── Batch 0385 [2026-03-16T17:48:10Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:13  Medium:7
+     Sample  → [A1] vol=5685 spd=16.5 km/h → 🚦 High
+
+  ── Batch 0386 [2026-03-16T17:48:15Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A1] vol=5558 spd=22.3 km/h → 🚦 High
+
+  ── Batch 0387 [2026-03-16T17:48:20Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:12  Medium:8
+     Sample  → [A2] vol=7130 spd=19.1 km/h → 🚦 High
+
+  ── Batch 0388 [2026-03-16T17:48:25Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:14  Medium:9
+     Sample  → [A2] vol=7500 spd=20.8 km/h → 🚦 High
+
+  ── Batch 0389 [2026-03-16T17:48:30Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A2] vol=7354 spd=24.5 km/h → 🚦 High
+
+  ── Batch 0390 [2026-03-16T17:48:35Z] | 13 records ──
+  ✅ Written 13 docs → MongoDB
+     Labels  → High:8  Medium:5
+     Sample  → [A2] vol=7500 spd=35.0 km/h → 🚦 High
+
+  ── Batch 0391 [2026-03-16T17:48:40Z] | 19 records ──
+  ✅ Written 19 docs → MongoDB
+     Labels  → High:13  Medium:6
+     Sample  → [A2] vol=7500 spd=30.3 km/h → 🚦 High
+
+  ── Batch 0392 [2026-03-16T17:48:45Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A2] vol=7500 spd=33.5 km/h → 🚦 High
+
+  ── Batch 0393 [2026-03-16T17:48:50Z] | 24 records ──
+  ✅ Written 24 docs → MongoDB
+     Labels  → High:15  Medium:9
+     Sample  → [A1] vol=5541 spd=17.7 km/h → 🚦 High
+
+  ── Batch 0394 [2026-03-16T17:48:55Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:13  Medium:7
+     Sample  → [A2] vol=7500 spd=27.7 km/h → 🚦 High
+
+  ── Batch 0395 [2026-03-16T17:49:00Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A1] vol=6258 spd=18.4 km/h → 🚦 High
+
+  ── Batch 0396 [2026-03-16T17:49:05Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A2] vol=7500 spd=26.4 km/h → 🚦 High
+
+  ── Batch 0397 [2026-03-16T17:49:10Z] | 10 records ──
+  ✅ Written 10 docs → MongoDB
+     Labels  → High:6  Medium:4
+     Sample  → [A1] vol=5535 spd=16.1 km/h → 🚦 High
+
+  ── Batch 0398 [2026-03-16T17:49:15Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A2] vol=7500 spd=26.5 km/h → 🚦 High
+
+  ── Batch 0399 [2026-03-16T17:49:20Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A2] vol=7500 spd=18.0 km/h → 🚦 High
+
+  ── Batch 0400 [2026-03-16T17:49:25Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:12  Medium:8
+     Sample  → [A1] vol=5710 spd=17.5 km/h → 🚦 High
+
+  ── Batch 0401 [2026-03-16T17:49:30Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:14  Medium:9
+     Sample  → [A1] vol=6063 spd=16.8 km/h → 🚦 High
+
+  ── Batch 0402 [2026-03-16T17:49:35Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A1] vol=6307 spd=19.5 km/h → 🚦 High
+
+  ── Batch 0403 [2026-03-16T17:49:40Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A2] vol=7465 spd=25.8 km/h → 🚦 High
+
+  ── Batch 0404 [2026-03-16T17:49:46Z] | 12 records ──
+  ✅ Written 12 docs → MongoDB
+     Labels  → High:7  Medium:5
+     Sample  → [A2] vol=7412 spd=23.4 km/h → 🚦 High
+
+  ── Batch 0405 [2026-03-16T17:49:50Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A2] vol=7500 spd=30.5 km/h → 🚦 High
+
+  ── Batch 0406 [2026-03-16T17:49:55Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A1] vol=5978 spd=21.6 km/h → 🚦 High
+
+  ── Batch 0407 [2026-03-16T17:50:00Z] | 20 records ──
+  ✅ Written 20 docs → MongoDB
+     Labels  → High:14  Medium:6
+     Sample  → [A1] vol=6641 spd=16.5 km/h → 🚦 High
+
+  ── Batch 0408 [2026-03-16T17:50:05Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A2] vol=7500 spd=20.7 km/h → 🚦 High
+
+  ── Batch 0409 [2026-03-16T17:50:10Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A1] vol=6559 spd=12.8 km/h → 🚦 High
+
+  ── Batch 0410 [2026-03-16T17:50:15Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:16  Medium:7
+     Sample  → [A1] vol=5963 spd=16.7 km/h → 🚦 High
+
+  ── Batch 0411 [2026-03-16T17:50:21Z] | 14 records ──
+  ✅ Written 14 docs → MongoDB
+     Labels  → High:9  Medium:5
+     Sample  → [A2] vol=7300 spd=19.9 km/h → 🚦 High
+
+  ── Batch 0412 [2026-03-16T17:50:25Z] | 17 records ──
+  ✅ Written 17 docs → MongoDB
+     Labels  → High:10  Medium:7
+     Sample  → [A2] vol=7500 spd=24.8 km/h → 🚦 High
+
+  ── Batch 0413 [2026-03-16T17:50:30Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:13  Medium:9
+     Sample  → [A1] vol=5353 spd=22.9 km/h → 🚦 High
+
+  ── Batch 0414 [2026-03-16T17:50:35Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A1] vol=5394 spd=20.2 km/h → 🚦 High
+
+  ── Batch 0415 [2026-03-16T17:50:40Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A1] vol=6760 spd=13.4 km/h → 🚦 High
+
+  ── Batch 0416 [2026-03-16T17:50:45Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A2] vol=7289 spd=31.1 km/h → 🚦 High
+
+  ── Batch 0417 [2026-03-16T17:50:50Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A1] vol=6064 spd=24.1 km/h → 🚦 High
+
+  ── Batch 0418 [2026-03-16T17:50:56Z] | 13 records ──
+  ✅ Written 13 docs → MongoDB
+     Labels  → High:8  Medium:5
+     Sample  → [A2] vol=7500 spd=36.2 km/h → 🚦 High
+
+  ── Batch 0419 [2026-03-16T17:51:00Z] | 17 records ──
+  ✅ Written 17 docs → MongoDB
+     Labels  → High:10  Medium:7
+     Sample  → [A1] vol=6005 spd=16.8 km/h → 🚦 High
+
+  ── Batch 0420 [2026-03-16T17:51:05Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:14  Medium:9
+     Sample  → [A2] vol=7474 spd=28.4 km/h → 🚦 High
+
+  ── Batch 0421 [2026-03-16T17:51:10Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A1] vol=6506 spd=18.0 km/h → 🚦 High
+
+  ── Batch 0422 [2026-03-16T17:51:15Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A2] vol=7500 spd=27.1 km/h → 🚦 High
+
+  ── Batch 0423 [2026-03-16T17:51:20Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A1] vol=6348 spd=17.2 km/h → 🚦 High
+
+  ── Batch 0424 [2026-03-16T17:51:25Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:13  Medium:10
+     Sample  → [A1] vol=6514 spd=25.3 km/h → 🚦 High
+
+  ── Batch 0425 [2026-03-16T17:51:31Z] | 15 records ──
+  ✅ Written 15 docs → MongoDB
+     Labels  → High:9  Medium:6
+     Sample  → [A2] vol=7205 spd=32.7 km/h → 🚦 High
+
+  ── Batch 0426 [2026-03-16T17:51:35Z] | 16 records ──
+  ✅ Written 16 docs → MongoDB
+     Labels  → High:10  Medium:6
+     Sample  → [A1] vol=6658 spd=13.4 km/h → 🚦 High
+
+  ── Batch 0427 [2026-03-16T17:51:40Z] | 23 records ──
+  ✅ Written 23 docs → MongoDB
+     Labels  → High:15  Medium:8
+     Sample  → [A1] vol=5781 spd=14.3 km/h → 🚦 High
+
+  ── Batch 0428 [2026-03-16T17:51:45Z] | 24 records ──
+  ✅ Written 24 docs → MongoDB
+     Labels  → High:16  Medium:8
+     Sample  → [A1] vol=5621 spd=20.5 km/h → 🚦 High
+
+  ── Batch 0429 [2026-03-16T17:51:50Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7
+     Sample  → [A1] vol=5911 spd=19.4 km/h → 🚦 High
+
+  ── Batch 0430 [2026-03-16T17:51:55Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:16  Medium:6
+     Sample  → [A2] vol=7500 spd=23.9 km/h → 🚦 High
+
+  ── Batch 0431 [2026-03-16T17:52:00Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:13  Medium:8
+     Sample  → [A1] vol=6593 spd=15.7 km/h → 🚦 High
+
+  ── Batch 0432 [2026-03-16T17:52:07Z] | 16 records ──
+  ✅ Written 16 docs → MongoDB
+     Labels  → High:9  Medium:7
+     Sample  → [A2] vol=7500 spd=35.8 km/h → 🚦 High
+
+  ── Batch 0433 [2026-03-16T17:52:10Z] | 15 records ──
+  ✅ Written 15 docs → MongoDB
+     Labels  → High:10  Medium:5
+     Sample  → [A1] vol=6516 spd=16.7 km/h → 🚦 High
+
+  ── Batch 0434 [2026-03-16T17:52:15Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:12  Medium:10
+     Sample  → [A2] vol=7500 spd=30.8 km/h → 🚦 High
+
+  ── Batch 0435 [2026-03-16T17:52:20Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A1] vol=6250 spd=22.8 km/h → 🚦 High
+
+  ── Batch 0436 [2026-03-16T17:52:25Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:14  Medium:8
+     Sample  → [A2] vol=7500 spd=24.9 km/h → 🚦 High
+
+  ── Batch 0437 [2026-03-16T17:52:30Z] | 21 records ──
+  ✅ Written 21 docs → MongoDB
+     Labels  → High:14  Medium:7
+     Sample  → [A1] vol=5587 spd=13.4 km/h → 🚦 High
+
+  ── Batch 0438 [2026-03-16T17:52:35Z] | 22 records ──
+  ✅ Written 22 docs → MongoDB
+     Labels  → High:15  Medium:7

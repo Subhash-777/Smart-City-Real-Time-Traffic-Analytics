@@ -1,0 +1,8 @@
+=========================================
+ Starting Kafka (KRaft Mode - No Zookeeper)
+=========================================
+ Waiting for Kafka to initialize...
+ ✅ Kafka is UP and healthy!
+ Broker : localhost:9092
+ Controller: localhost:9093
+=========================================

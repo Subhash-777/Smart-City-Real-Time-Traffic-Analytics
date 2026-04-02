@@ -1,0 +1,25 @@
+# Kafka
+kafka-python-ng
+
+# Spark (PySpark)
+pyspark==3.5.1
+
+# MongoDB Driver
+pymongo==4.6.3
+
+# Dashboard
+streamlit==1.35.0
+streamlit-autorefresh==1.0.1
+
+# Data manipulation
+pandas==2.2.2
+numpy==1.26.4
+
+# Visualization
+plotly==5.22.0
+
+# Config & Utilities
+pyyaml==6.0.1
+python-dotenv==1.0.1
+faker==25.0.0
+setuptools

@@ -1,0 +1,42 @@
+# ============================================
+# Smart City Traffic - Central Configuration
+# ============================================
+
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topic: "traffic_data"
+  group_id: "traffic_consumers"
+  partitions: 3
+
+spark:
+  master: "spark://localhost:7077"
+  app_name: "SmartCityTraffic"
+  checkpoint_dir: "/tmp/spark_checkpoint"
+
+mongodb:
+  uri: "mongodb://localhost:27017"
+  database: "traffic_analytics"
+  collection: "predictions"
+
+paths:
+  raw_data: "data/raw/Metro_Interstate_Traffic_Volume.csv"
+  processed_data: "data/processed/traffic_features.csv"
+  model_save_path: "models/rf_traffic_model"
+
+locations:
+  - "A1"
+  - "A2"
+  - "A3"
+  - "A4"
+  - "A5"
+
+congestion_thresholds:
+  low_max: 2000
+  medium_max: 4000
+  # above 4000 = High (2)
+
+peak_hours:
+  morning_start: 8
+  morning_end: 10
+  evening_start: 17
+  evening_end: 19

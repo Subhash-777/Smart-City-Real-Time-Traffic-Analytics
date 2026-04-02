@@ -1,0 +1,555 @@
+smart_city_traffic/
+│
+├── venv/                            # Python Virtual Environment (DO NOT edit manually)
+│
+├── config/
+│   └── config.yaml                  # Central config: Kafka broker, MongoDB URI, Spark settings
+│
+├── data/
+│   ├── raw/
+│   │   └── Metro_Interstate_Traffic_Volume.csv   # UCI dataset (downloaded once)
+│   └── processed/
+│       └── traffic_features.csv     # Feature-engineered training data
+│
+├── models/
+│   └── rf_traffic_model/            # Saved Spark MLlib RandomForest PipelineModel
+│       ├── metadata/
+│       └── stages/
+│
+├── phase1_infra/
+│   ├── start_kafka.sh               # Script: Start Zookeeper + Kafka Broker
+│   ├── start_spark_cluster.sh       # Script: Start Spark Master + Worker
+│   ├── create_kafka_topic.sh        # Script: Create 'traffic_data' topic
+│   └── mongo_setup.js               # MongoDB: Create DB + collection + indexes
+│
+├── phase2_ml_training/
+│   ├── data_prep.py                 # Load UCI CSV, clean, engineer features, label congestion
+│   ├── train_model.py               # Spark MLlib pipeline: VectorAssembler + RF Classifier
+│   └── evaluate_model.py            # Accuracy, F1, confusion matrix output
+│
+├── phase3_kafka_producer/
+│   └── traffic_producer.py          # Kafka Producer: simulates sensors with peak-hour logic
+│
+├── phase4_spark_streaming/
+│   ├── stream_processor.py          # Spark Structured Streaming: Kafka → Predict → MongoDB
+│   └── schema_definitions.py        # Kafka JSON schema for Spark parsing
+│
+├── phase5_dashboard/
+│   ├── app.py                       # Streamlit dashboard: KPI cards, live table, time-series chart
+│   └── db_connector.py              # MongoDB query helpers for Streamlit
+│
+├── requirements.txt                 # All pip dependencies (pinned versions)
+├── README.md                        # Setup + run instructions
+└── .env                             # Environment variables (broker URLs, credentials)
+
+
+Phase 2
+
+(venv) subhash@DESKTOP-PMSJ1QF:~/smart_city_traffic$ cd ~/smart_city_traffic
+source venv/bin/activate
+(venv) subhash@DESKTOP-PMSJ1QF:~/smart_city_traffic$ python phase2_ml_training/data_prep.py
+
+python phase2_ml_training/train_model.py
+
+python phase2_ml_training/evaluate_model.py
+=======================================================
+  Smart City Traffic — Data Preparation
+=======================================================
+
+[1/6] Loading dataset from: data/raw/Metro_Interstate_Traffic_Volume.csv
+      Raw shape: (48204, 9)
+
+[2/6] Removing duplicates...
+      After dedup: (40575, 9)
+
+[3/6] Parsing datetime features...
+
+[4/6] Engineering features...
+
+[5/6] Labeling congestion levels...
+      Low      (label=0):  12544 rows  (30.9%)
+      Medium   (label=1):  10175 rows  (25.1%)
+      High     (label=2):  17856 rows  (44.0%)
+
+[6/6] Saving processed dataset...
+      Saved 40575 rows → data/processed/traffic_features.csv
+      Feature columns: ['vehicle_count', 'avg_speed', 'hour_of_day', 'day_of_week', 'month', 'is_weekend', 'is_holiday', 'temperature', 'rain_mm', 'snow_mm', 'clouds_pct']
+      Target column  : congestion_label
+
+✅ Data preparation complete!
+=======================================================
+=======================================================
+  Smart City Traffic — Spark ML Training
+=======================================================
+
+[1/7] Starting SparkSession (local mode)...
+26/03/16 15:11:41 WARN Utils: Your hostname, DESKTOP-PMSJ1QF resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/03/16 15:11:41 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/03/16 15:11:42 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/03/16 15:11:42 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+      SparkSession started.
+
+[2/7] Loading processed data from: data/processed/traffic_features.csv
+      Total rows: 40575
+root
+ |-- vehicle_count: integer (nullable = true)
+ |-- avg_speed: double (nullable = true)
+ |-- hour_of_day: integer (nullable = true)
+ |-- day_of_week: integer (nullable = true)
+ |-- month: integer (nullable = true)
+ |-- is_weekend: integer (nullable = true)
+ |-- is_holiday: integer (nullable = true)
+ |-- temperature: double (nullable = true)
+ |-- rain_mm: double (nullable = true)
+ |-- snow_mm: double (nullable = true)
+ |-- clouds_pct: double (nullable = true)
+ |-- congestion_label: integer (nullable = true)
+
+
+[3/7] Casting column types...
+
+[4/7] Splitting into train (80%) and test (20%)...
+      Train rows : 32477
+      Test rows  : 8098
+
+[5/7] Building ML Pipeline...
+      Pipeline stages: VectorAssembler → StandardScaler → RandomForestClassifier
+      Features (11): ['vehicle_count', 'avg_speed', 'hour_of_day', 'day_of_week', 'month', 'is_weekend', 'is_holiday', 'temperature', 'rain_mm', 'snow_mm', 'clouds_pct']
+
+[6/7] Training model (this takes 2-5 minutes)...
+      ✅ Training complete in 11.0s
+      Training Accuracy: 0.9956 (99.56%)
+
+[7/7] Saving model to: models/rf_traffic_model
+      (Removed existing model directory)
+      ✅ Model saved at: models/rf_traffic_model
+      ✅ Test data saved at: data/processed/test_data.parquet
+
+✅ Model training complete! Run evaluate_model.py to see metrics.
+=======================================================
+=======================================================
+  Smart City Traffic — Model Evaluation
+=======================================================
+
+[1/4] Starting SparkSession...
+26/03/16 15:12:02 WARN Utils: Your hostname, DESKTOP-PMSJ1QF resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/03/16 15:12:02 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/03/16 15:12:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/03/16 15:12:03 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+
+[2/4] Loading saved PipelineModel from: models/rf_traffic_model
+      Model loaded successfully.
+
+[3/4] Loading test data from: data/processed/test_data.parquet
+      Test rows: 8098
+
+[4/4] Running predictions and computing metrics...
+
+─────────────────────────────────────────────
+  EVALUATION METRICS
+─────────────────────────────────────────────
+  Accuracy              : 0.9927  (99.27%)
+  Weighted F1-Score     : 0.9927  (99.27%)
+  Weighted Precision    : 0.9928  (99.28%)
+  Weighted Recall       : 0.9927  (99.27%)
+─────────────────────────────────────────────
+
+  CONFUSION MATRIX (Actual → Predicted)
+  Labels: 0=Low, 1=Medium, 2=High
+─────────────────────────────────────────────
+  Actual   |  Pred Low  Pred Med  Pred High
+  -----------------------------------------
+  Low      |      2460         0         0
+  Med      |        17      1975        41
+  High     |         0         1      3604
+
+  FEATURE IMPORTANCES (Top 11)
+─────────────────────────────────────────────
+  vehicle_count   : 0.4707  ███████████████████████
+  avg_speed       : 0.3826  ███████████████████
+  hour_of_day     : 0.1312  ██████
+  is_weekend      : 0.0057  
+  day_of_week     : 0.0050  
+  temperature     : 0.0028  
+  clouds_pct      : 0.0013  
+  month           : 0.0006  
+  rain_mm         : 0.0001  
+  is_holiday      : 0.0000  
+  snow_mm         : 0.0000  
+
+✅ Evaluation complete!
+=======================================================
+
+Website Inference: 
+
+🔢 Header — Application-Level Stats
+Parameter	Your Value	What It Means
+User	subhash	The Linux user who launched the Spark application
+Total Uptime	4 s	How long the entire SparkSession was alive — very short because evaluation is a fast read-and-predict job
+Scheduling Mode	FIFO	First In First Out — jobs run one after another in submission order. The alternative is FAIR scheduling (for multi-user clusters)
+Completed Jobs	7	Total number of Spark Jobs that finished successfully during this session
+📋 Completed Jobs Table — Column Meanings
+Column: Job Id
+The sequential ID Spark assigns to each job. Starts at 0. Each time your Python code triggers an action (like .count(), .transform(), .evaluate()), Spark creates a new Job.
+
+Column: Description
+The internal Spark/Scala code that triggered this job. Two types appear in your output:
+
+Description	Triggered By
+runJob at PythonRDD.scala:181	A Python-level action like .count() or reading the parquet file
+first at ReadWrite.scala:587	Reading the first record of the Parquet file to infer schema
+parquet at StandardScaler.scala:222	The StandardScaler stage computing mean/std statistics from the data to apply normalization
+Column: Submitted
+The wall-clock timestamp when Spark submitted that job to the executor. All 7 jobs ran between 15:14:31 and 15:14:33 — just 2 seconds total for evaluation.
+​
+
+Column: Duration
+How long each job took to complete:
+
+Job Id	Duration	What Was Happening
+0	0.7 s	Initial parquet file read + schema inference — the slowest because it opens the file
+1–4	15–22 ms	Schema peek (first) calls — extremely fast, just reading one row
+5	22 ms	Final schema read before transform
+6	0.2 s	StandardScaler computing feature statistics across all 8,098 test rows
+Column: Stages: Succeeded/Total
+Every job in your output shows 1/1 — meaning each job had exactly 1 stage and it succeeded. A stage is a set of tasks that can run without shuffling data between nodes. Since this is local[*] mode with small data, no multi-stage shuffles were needed.
+
+Column: Tasks (for all stages): Succeeded/Total
+Also 1/1 for every job — meaning 1 task ran and succeeded. In local[*] mode with a single small parquet partition, Spark uses a single task. On a real cluster with 3 partitions, you'd see 3/3 here.
+
+📊 Event Timeline — What the Graph Shows
+The timeline at the bottom visualizes time on the X-axis (15:14:30 → 15:14:33) with three swim lanes:
+
+Lane	What It Shows
+Lane	What It Shows
+Executors Added/Removed	The driver executor was added once at startup, never removed (session stayed alive)
+Jobs Succeeded/Failed/Running	Green bars = succeeded jobs plotted at their submission time. You see all 7 green bars clustered in a 2-second window
+🎓 Viva Talking Points from This Screenshot
+"All 7 Spark Jobs completed in under 4 seconds" — proves the model is serialized correctly and inference is fast
+
+"Stages: 1/1 and Tasks: 1/1" — confirms no shuffle operations were needed, meaning the test data fit in a single partition efficiently
+
+"Job 6 — StandardScaler.scala:222" — proves the full ML Pipeline (including the Scaler stage) was loaded and applied during inference, not just the Random Forest model alone
+
+"Scheduling Mode: FIFO" — appropriate for a single-user batch evaluation job; in production with concurrent queries you'd switch to FAIR mode
+
+
+Phase 3
+Inference :
+text
+SMART CITY — SENSOR LAYER
+═══════════════════════════════════════════════════════════════════════
+
+  PRODUCER PROCESS (traffic_producer.py)
+  ┌─────────────────────────────────────────────────────────────────┐
+  │                                                                 │
+  │   Thread 1 ── Sensor A1 (City Centre)       ──┐                │
+  │   Thread 2 ── Sensor A2 (Highway I-94)      ──┤                │
+  │   Thread 3 ── Sensor A3 (Residential North) ──┼──▶ KafkaProducer
+  │   Thread 4 ── Sensor A4 (Airport Connector) ──┤   (single shared│
+  │   Thread 5 ── Sensor A5 (Industrial South)  ──┘    connection) │
+  │                                                                 │
+  │   Thread 6 ── StatsDisplay (terminal UI)                       │
+  └─────────────────────────────────────────────────────────────────┘
+                            │
+                            │  TCP connection (port 9092)
+                            ▼
+  KAFKA BROKER (localhost:9092)
+  ┌─────────────────────────────────────────────────────────────────┐
+  │                                                                 │
+  │   Topic: traffic_data                                           │
+  │   ┌──────────────┐  ┌──────────────┐  ┌──────────────┐        │
+  │   │ Partition 0  │  │ Partition 1  │  │ Partition 2  │        │
+  │   │              │  │              │  │              │        │
+  │   │ A1, A4 msgs  │  │ A2, A5 msgs  │  │ A3 msgs      │        │
+  │   │ [0][1][2]... │  │ [0][1][2]... │  │ [0][1][2]... │        │
+  └───┴──────────────┴──┴──────────────┴──┴──────────────┴────────┘
+🚗 The 5 Sensors — Why This Design
+Why 5 sensors?
+In a real Smart City, hundreds of IoT sensors are deployed at every major road junction. We simulate 5 to represent different urban zones — each zone has a completely different traffic personality:
+
+text
+Sensor A1 — City Centre        (base: 4200 veh/hr, limit: 50 km/h)
+│
+│  Densest zone. Shopping areas, offices.
+│  Always high volume during business hours.
+│  Most likely to hit "High" congestion label.
+│
+Sensor A2 — Highway I-94       (base: 5500 veh/hr, limit: 80 km/h)
+│
+│  Highest raw volume but higher speed limit too.
+│  Mimics the real UCI dataset (measured on I-94, Minneapolis).
+│  Rush hour creates the biggest speed drop here.
+│
+Sensor A3 — Residential North  (base: 1800 veh/hr, limit: 40 km/h)
+│
+│  Quietest zone. Mostly "Low" labels except 8–9 AM school run.
+│  Great contrast for the dashboard — always green.
+│
+Sensor A4 — Airport Connector  (base: 3200 veh/hr, limit: 60 km/h)
+│
+│  Irregular peaks — flights land/depart at all hours.
+│  Medium zone overall.
+│
+Sensor A5 — Industrial South   (base: 2600 veh/hr, limit: 60 km/h)
+│
+│  Peaks during shift changes (early morning, late afternoon).
+│  Medium zone with some predictable spikes.
+Each sensor generates data with this formula:
+
+text
+vehicle_count = base_volume × peak_multiplier + Gaussian_noise(0, 80)
+avg_speed     = speed_limit × speed_factor + Gaussian_noise(0, 2.0)
+The Gaussian noise (random.gauss) is critical — it prevents the model from seeing perfectly clean inputs and makes predictions more realistic.
+
+🔀 Why 3 Kafka Partitions?
+What is a Partition?
+A Kafka partition is a physically separate, ordered, append-only log file on disk. Think of it like a separate lane on a highway:
+
+text
+WITHOUT partitions (1 lane):     WITH 3 partitions (3 lanes):
+┌────────────────────┐           ┌──────────┐ ┌──────────┐ ┌──────────┐
+│ msg1               │           │Partition0│ │Partition1│ │Partition2│
+│ msg2               │           │ msg1     │ │ msg2     │ │ msg3     │
+│ msg3  ← bottleneck │           │ msg4     │ │ msg5     │ │ msg6     │
+│ msg4               │           │ msg7     │ │ msg8     │ │ msg9     │
+└────────────────────┘           └──────────┘ └──────────┘ └──────────┘
+  Sequential only                  3× throughput, parallel reads
+Why specifically 3?
+We chose 3 partitions for these reasons:
+
+Reason	Detail
+Parallelism	Spark Streaming can assign 1 executor per partition, reading all 3 simultaneously
+Throughput	5 sensors × 1 msg/sec = 5 msgs/sec total — 3 partitions handles this easily (each partition gets ~1–2 msgs/sec)
+Scalability demo	Even with 1 broker and 1 worker, Kafka's multi-partition design means adding more brokers/workers requires zero code changes
+Replication factor = 1	We set replication-factor 1 since we have only 1 broker. In production, you'd use 3 replicas for fault tolerance
+How does a message land in a partition?
+We set a message key = location_id (A1, A2, etc.) in the producer:
+
+python
+producer.send(TOPIC, key=location_id.encode("utf-8"), value=payload)
+Kafka uses this formula:
+
+text
+partition_number = hash(key) % num_partitions
+So every message from sensor A1 always goes to the same partition — guaranteed ordering per sensor. This is important for the streaming job to process each location's history in order.
+
+🧵 Why 6 Threads?
+The threading model:
+text
+Main Thread
+    │
+    ├── Thread 1: Sensor A1  ──▶  loops: generate → send → sleep(1s)
+    ├── Thread 2: Sensor A2  ──▶  loops: generate → send → sleep(1s)
+    ├── Thread 3: Sensor A3  ──▶  loops: generate → send → sleep(1s)
+    ├── Thread 4: Sensor A4  ──▶  loops: generate → send → sleep(1s)
+    ├── Thread 5: Sensor A5  ──▶  loops: generate → send → sleep(1s)
+    └── Thread 6: StatsDisplay ▶  loops: print table → sleep(2s)
+Why not just 1 thread with a loop? — Because sensors are independent. In the real world, sensor A1 doesn't wait for A3 to finish transmitting. Threading mimics this true concurrency. It also means if one sensor thread crashes, the other 4 keep running.
+
+The stop_event mechanism:
+python
+stop_event = threading.Event()   # initially False
+
+# All threads check this:
+while not stop_event.is_set():
+    ...
+    stop_event.wait(1.0)         # sleeps 1s but wakes instantly if set
+
+# When user presses Ctrl+C:
+stop_event.set()                 # all threads see this and exit cleanly
+This is a graceful shutdown pattern — no data loss, no zombie threads.
+
+The stats_lock (thread safety):
+python
+stats_lock = threading.Lock()
+
+# 5 sensor threads WRITE to global_stats simultaneously
+# StatsDisplay thread READS global_stats simultaneously
+# Without a lock → race condition → corrupted numbers
+# With a lock → only 1 thread touches global_stats at a time
+📨 The KafkaProducer Parameters Explained
+python
+producer = KafkaProducer(
+    bootstrap_servers = "localhost:9092",
+    # ↑ The FIRST broker to connect to. Kafka gives the full
+    #   cluster topology from here. In production: "broker1:9092,broker2:9092"
+
+    acks = "all",
+    # ↑ Wait for ALL in-sync replicas to acknowledge the write.
+    #   "all" = strongest durability guarantee (no data loss).
+    #   "1"   = only leader acks (faster but can lose data on leader crash)
+    #   "0"   = fire and forget (fastest, zero guarantee)
+
+    retries = 3,
+    # ↑ If a send fails (network blip), retry up to 3 times before giving up.
+
+    linger_ms = 10,
+    # ↑ Wait 10ms before sending a batch, hoping more messages arrive.
+    #   Trades tiny latency for better throughput (fewer network round trips).
+
+    batch_size = 16384,
+    # ↑ Max bytes per batch = 16KB. If 16KB fills up before linger_ms,
+    #   the batch sends immediately. Prevents tiny 1-message packets.
+
+    compression_type = "gzip",
+    # ↑ Compress each batch before sending. Our JSON is ~400 bytes each.
+    #   gzip gives ~60–70% size reduction → less network bandwidth used.
+    #   Important when scaling to thousands of sensors.
+)
+⏱️ The Message Flow Timeline
+Here is what happens in the first 3 seconds after you run the producer:
+
+text
+t=0.0s  → Main thread connects to Kafka, creates KafkaProducer
+t=0.2s  → Thread 1 (A1) starts, generates first message, sends it
+t=0.4s  → Thread 2 (A2) starts (0.2s stagger), sends first message
+t=0.6s  → Thread 3 (A3) starts, sends first message
+t=0.8s  → Thread 4 (A4) starts, sends first message
+t=1.0s  → Thread 5 (A5) starts, sends first message
+t=1.2s  → Thread 1 (A1) wakes from sleep, sends 2nd message
+t=2.0s  → StatsDisplay prints first table (shows ~5–8 sent)
+t=2.2s  → Thread 1 (A1) sends 3rd message
+...
+t=10s   → ~50 messages in Kafka (5 sensors × ~10 messages each)
+🧪 How to See the Partitions Being Used
+bash
+# Check which partition each message landed in
+/opt/kafka/bin/kafka-console-consumer.sh \
+    --topic traffic_data \
+    --bootstrap-server localhost:9092 \
+    --from-beginning \
+    --property print.key=true \
+    --property print.partition=true \
+    --property key.separator=" | " \
+    --max-messages 15
+Expected output (partition assignment based on key hash):
+
+text
+Partition:0 | A1 | {"location_id": "A1", "vehicle_count": 5102 ...}
+Partition:2 | A3 | {"location_id": "A3", "vehicle_count": 1421 ...}
+Partition:1 | A2 | {"location_id": "A2", "vehicle_count": 4891 ...}
+Partition:0 | A4 | {"location_id": "A4", "vehicle_count": 3201 ...}
+Partition:1 | A5 | {"location_id": "A5", "vehicle_count": 2788 ...}
+🎓 Viva Summary — One-Line Answers
+Question	Answer
+Why 5 sensors?	Represents different urban zones with different traffic patterns — city centre, highway, residential, airport, industrial
+Why threads?	Real sensors transmit independently — threading simulates true parallel IoT data emission
+Why 3 partitions?	Enables Spark to read all 3 in parallel, tripling throughput; each sensor consistently lands in the same partition via key-based hashing
+Why acks="all"?	Guarantees no message loss — critical for traffic safety data
+Why linger_ms=10?	Micro-batches messages for network efficiency without noticeable latency
+Why gzip compression?	JSON is highly compressible text — reduces Kafka disk usage ~65% at scale
+
+
+Phase 4 
+Verification :
+
+(venv) subhash@DESKTOP-PMSJ1QF:~/smart_city_traffic$ ls -lh ~/smart_city_traffic/phase4_spark_streaming/
+total 24K
+-rw-r--r-- 1 subhash subhash 1.6K Mar 16 16:32 schema_definitions.py
+-rw-r--r-- 1 subhash subhash   25 Mar 16 16:32 schema_definitions.py:Zone.Identifier
+-rw-r--r-- 1 subhash subhash 9.0K Mar 16 16:32 stream_processor.py
+-rw-r--r-- 1 subhash subhash   25 Mar 16 16:32 stream_processor.py:Zone.Identifier
+(venv) subhash@DESKTOP-PMSJ1QF:~/smart_city_traffic$ python -c "
+import os, pyspark
+os.environ['SPARK_HOME'] = os.path.dirname(pyspark.__file__)
+from pyspark.sql import SparkSession
+spark = SparkSession.builder \
+    .master('local[1]') \
+    .config('spark.jars.packages','org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1') \
+    .getOrCreate()
+print('JAR downloaded OK ✅')
+spark.stop()
+"
+26/03/16 16:33:59 WARN Utils: Your hostname, DESKTOP-PMSJ1QF resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/03/16 16:33:59 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+:: loading settings :: url = jar:file:/home/subhash/smart_city_traffic/venv/lib/python3.12/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /home/subhash/.ivy2/cache
+The jars for the packages stored in: /home/subhash/.ivy2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-2dab4fca-5f51-4047-badc-d8e83eac983e;1.0
+        confs: [default]
+        found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.1 in central
+        found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.1 in central
+        found org.apache.kafka#kafka-clients;3.4.1 in central
+        found org.lz4#lz4-java;1.8.0 in central
+        found org.xerial.snappy#snappy-java;1.1.10.3 in central
+        found org.slf4j#slf4j-api;2.0.7 in central
+        found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+        found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+        found commons-logging#commons-logging;1.1.3 in central
+        found com.google.code.findbugs#jsr305;3.0.0 in central
+        found org.apache.commons#commons-pool2;2.11.1 in central
+downloading https://repo1.maven.org/maven2/org/apache/spark/spark-sql-kafka-0-10_2.12/3.5.1/spark-sql-kafka-0-10_2.12-3.5.1.jar ...
+        [SUCCESSFUL ] org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.1!spark-sql-kafka-0-10_2.12.jar (163ms)
+downloading https://repo1.maven.org/maven2/org/apache/spark/spark-token-provider-kafka-0-10_2.12/3.5.1/spark-token-provider-kafka-0-10_2.12-3.5.1.jar ...
+        [SUCCESSFUL ] org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.1!spark-token-provider-kafka-0-10_2.12.jar (79ms)
+downloading https://repo1.maven.org/maven2/org/apache/kafka/kafka-clients/3.4.1/kafka-clients-3.4.1.jar ...
+        [SUCCESSFUL ] org.apache.kafka#kafka-clients;3.4.1!kafka-clients.jar (1208ms)
+downloading https://repo1.maven.org/maven2/com/google/code/findbugs/jsr305/3.0.0/jsr305-3.0.0.jar ...
+        [SUCCESSFUL ] com.google.code.findbugs#jsr305;3.0.0!jsr305.jar (63ms)
+downloading https://repo1.maven.org/maven2/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar ...
+        [SUCCESSFUL ] org.apache.commons#commons-pool2;2.11.1!commons-pool2.jar (76ms)
+downloading https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-runtime/3.3.4/hadoop-client-runtime-3.3.4.jar ...
+        [SUCCESSFUL ] org.apache.hadoop#hadoop-client-runtime;3.3.4!hadoop-client-runtime.jar (6971ms)
+downloading https://repo1.maven.org/maven2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar ...
+        [SUCCESSFUL ] org.lz4#lz4-java;1.8.0!lz4-java.jar (206ms)
+downloading https://repo1.maven.org/maven2/org/xerial/snappy/snappy-java/1.1.10.3/snappy-java-1.1.10.3.jar ...
+        [SUCCESSFUL ] org.xerial.snappy#snappy-java;1.1.10.3!snappy-java.jar(bundle) (459ms)
+downloading https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar ...
+        [SUCCESSFUL ] org.slf4j#slf4j-api;2.0.7!slf4j-api.jar (76ms)
+downloading https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-api/3.3.4/hadoop-client-api-3.3.4.jar ...
+        [SUCCESSFUL ] org.apache.hadoop#hadoop-client-api;3.3.4!hadoop-client-api.jar (4575ms)
+downloading https://repo1.maven.org/maven2/commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar ...
+        [SUCCESSFUL ] commons-logging#commons-logging;1.1.3!commons-logging.jar (86ms)
+:: resolution report :: resolve 4981ms :: artifacts dl 13969ms
+        :: modules in use:
+        com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+        commons-logging#commons-logging;1.1.3 from central in [default]
+        org.apache.commons#commons-pool2;2.11.1 from central in [default]
+        org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+        org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+        org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+        org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.1 from central in [default]
+        org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.1 from central in [default]
+        org.lz4#lz4-java;1.8.0 from central in [default]
+        org.slf4j#slf4j-api;2.0.7 from central in [default]
+        org.xerial.snappy#snappy-java;1.1.10.3 from central in [default]
+        ---------------------------------------------------------------------
+        |                  |            modules            ||   artifacts   |
+        |       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+        ---------------------------------------------------------------------
+        |      default     |   11  |   11  |   11  |   0   ||   11  |   11  |
+        ---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-2dab4fca-5f51-4047-badc-d8e83eac983e
+        confs: [default]
+        11 artifacts copied, 0 already retrieved (56767kB/79ms)
+26/03/16 16:34:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/03/16 16:34:19 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+JAR downloaded OK ✅
+(venv) subhash@DESKTOP-PMSJ1QF:~/smart_city_traffic$ /opt/kafka/bin/kafka-topics.sh \
+    --list \
+    --bootstrap-server localhost:9092
+__consumer_offsets
+traffic_data
+(venv) subhash@DESKTOP-PMSJ1QF:~/smart_city_traffic$ mongosh --quiet --eval "db.runCommand({ping:1}).ok"
+1
+(venv) subhash@DESKTOP-PMSJ1QF:~/smart_city_traffic$ ls ~/smart_city_traffic/models/rf_traffic_model/
+metadata  stages
+
+Inference :
+                    ┌─────────────────────────────────────────────────┐
+                    │         stream_processor.py                     │
+                    │                                                  │
+Kafka Topic         │  ┌──────────┐   ┌──────────┐   ┌────────────┐  │
+traffic_data  ────▶ │  │ JSON     │──▶│ Feature  │──▶│ RF Model   │  │──▶ MongoDB
+(3 partitions)      │  │ Parser   │   │ Caster   │   │.transform()│  │   predictions
+                    │  └──────────┘   └──────────┘   └────────────┘  │   collection
+                    │       every 5 seconds (micro-batch)             │
+                    └─────────────────────────────────────────────────┘
